@@ -4,8 +4,8 @@
 // 这是本工程最小的完整 kernel，用来对照 02-vector-add.cu。
 // 读法：先看每个 .reg 声明，再看参数加载，最后看索引计算与访存。
 //
-.version 7.0
-.target sm_70
+.version 8.5
+.target sm_75
 .address_size 64
 
 .visible .entry add(

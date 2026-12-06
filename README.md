@@ -22,6 +22,20 @@ register pressure、shared memory bank conflict、指令融合、SASS 长什么�
 - 大括号配平
 - **寄存器声明与使用是否一致**（用了 `%r9` 但只声明 `%r<4>` 会报错）
 
+## 版本契约（先读）
+
+PTX 带版本号，**不钉死就会三处漂移**：讲义写一套、示例写一套、CI 的 ptxas 又是另一套。
+本工程钉死一组，`make check` 强制检查：
+
+| 项目 | 值 | 为什么 |
+|---|---|---|
+| PTX ISA | `.version 8.5` | 覆盖到 Hopper（`cp.async` / TMA / `wgmma`），且是 CUDA 12.6 的天花板 |
+| 目标架构 | `.target sm_75` | Colab 免费 T4 正好是 sm_75；CUDA 13 起已不再支持 sm_70 |
+| 工具链 | CUDA 12.6（`nvidia/cuda:12.6.3-devel-ubuntu22.04`） | 镜像好拉，驱动要求 ≥ 560 |
+
+完整理由、CUDA ↔ PTX 对照表、以及「升级版本的 5 个步骤」见
+[docs/00-versions.md](docs/00-versions.md)。
+
 ## 快速开始
 
 ```bash
@@ -33,7 +47,7 @@ make ptx            # .cu -> build/*.ptx（需要 brew llvm）
 ## 目录
 
 ```
-docs/       三章讲义：ISA 基础 / SIMT 模型 / 内存空间
+docs/       讲义：00 版本契约 / 01 ISA 基础 / 02 SIMT 模型 / 03 内存空间
 examples/   手写 PTX 与对应 CUDA C 的对照示例
 tools/      环境探测、PTX 生成脚本
 tests/      PTX 静态校验器（unittest）
@@ -42,6 +56,7 @@ build/      生成物（已 gitignore）
 
 ## 学习路线
 
+0. [docs/00-versions.md](docs/00-versions.md) — 先定版本：`.version` / `.target` 是什么，为什么钉 8.5 / sm_75
 1. [docs/01-isa-basics.md](docs/01-isa-basics.md) — PTX 是什么、指令长什么样、寄存器类
 2. [docs/02-simt-model.md](docs/02-simt-model.md) — warp / CTA / grid，`%tid` `%ctaid` 从哪来
 3. [docs/03-memory-spaces.md](docs/03-memory-spaces.md) — `.global` `.shared` `.local` `.const` 的差别

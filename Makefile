@@ -1,9 +1,16 @@
 PY ?= python3
 LLVM_CLANG ?=
 
-.PHONY: all check ptx env clean help
+.PHONY: all check ptx env versions clean help
 
 all: check
+
+versions:         ## 打印本仓库钉住的版本契约
+	@$(PY) -c "import sys; sys.path.insert(0, 'tests'); import test_ptx_lint as t; \
+print(f'  PTX ISA   .version {t.PINNED_VERSION}'); \
+print(f'  target    .target {t.PINNED_TARGET}'); \
+print('  toolchain CUDA 12.6 (nvidia/cuda:12.6.3-devel-ubuntu22.04)'); \
+print('  docs      docs/00-versions.md')"
 
 check:            ## 静态校验所有 PTX 示例（本机可跑）
 	$(PY) -m unittest discover -s tests -v

@@ -19,15 +19,16 @@ SASS（真实机器码，二进制，不保证向前兼容）
 
 - **PTX 是虚拟的**：寄存器数量无上限（物理上每线程 255 个），指令是「逻辑」的，
   ptxas 负责分配物理寄存器、调度、插桩。
-- **PTX 有版本号**：`.version 7.0` 表示 ISA 版本，`.target sm_70` 表示目标架构。
+- **PTX 有版本号**：`.version 8.5` 表示 ISA 版本，`.target sm_75` 表示目标架构。
   新指令要求更高的 `.version` 或 `.target`，写错 ptxas 会直接拒绝。
+  本工程钉住的版本见 [00-versions.md](00-versions.md)，改之前先读那一页。
 - **SASS 是真实的**：反汇编才能看到 ptxas 把你的代码变成了什么（`nvdisasm a.cubin`）。
 
 ## 一个 kernel 的骨架
 
 ```ptx
-.version 7.0              // ISA 版本
-.target sm_70             // 目标 GPU 架构
+.version 8.5              // ISA 版本
+.target sm_75             // 目标 GPU 架构
 .address_size 64          // 64 位地址空间
 
 .visible .entry add(      // .visible 表示可被外部（host）调用
@@ -90,5 +91,5 @@ setp.lt.s32 %p1, %r1, %r2;    // 比较，结果进谓词
 
 1. 打开 `examples/01-add.ptx`，把 `mad.lo.u32` 拆成 `mul.lo.u32` + `add.u32`，效果等价吗？
 2. 把索引计算从 `mad.lo.u32` 改成 `mul.wide.u32`（64 位），什么情况下必须用宽乘法？
-3. 有 GPU 机器时用 `ptxas -arch=sm_90 examples/01-add.ptx -o /tmp/a.cubin` 组装，再用
+3. 有 GPU 机器时用 `ptxas -arch=sm_75 examples/01-add.ptx -o /tmp/a.cubin` 组装，再用
    `nvdisasm /tmp/a.cubin` 看它变成了几条 SASS 指令。
