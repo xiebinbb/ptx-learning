@@ -1,0 +1,55 @@
+# ptx-learning
+
+系统学习 NVIDIA **PTX**（Parallel Thread Execution，GPU 的虚拟指令集）的实验工程。
+
+CUDA C 经过 nvcc 前端 → NVVM/LLVM IR → **PTX** → ptxas → **SASS**（真实机器码）。
+PTX 是「人还能读懂」和「机器真正执行」之间的那一层，也是理解编译器做了什么的抓手：
+register pressure、shared memory bank conflict、指令融合、SASS 长什么样，都要回到 PTX 看。
+
+## 本机的现实（很重要）
+
+这台机器是 Apple Silicon + macOS，**没有 NVIDIA GPU，也没有 CUDA 工具链**（`nvcc` / `ptxas` / `nvidia-smi` 都不存在）。
+所以本工程分三种使用方式：
+
+| 方式 | 能做什么 | 需要什么 |
+|---|---|---|
+| 阅读 + 手写 PTX | 读文档、改 `examples/*.ptx`、用 `make check` 做静态校验 | 本机即可 |
+| 生成 PTX | 把 `examples/*.cu` 编成 PTX 看编译器产物 | `brew install llvm`（约 1.5 GB） |
+| 真正执行 | 跑 kernel、`nvdisasm` 反汇编看 SASS | 有 NVIDIA GPU 的 Linux 机器 / Colab |
+
+`make check` 是本机唯一能跑的自动化验证，它检查：
+- 结构完整（`.version` / `.target` / `.address_size` / `.entry`）
+- 大括号配平
+- **寄存器声明与使用是否一致**（用了 `%r9` 但只声明 `%r<4>` 会报错）
+
+## 快速开始
+
+```bash
+make check          # 静态校验所有示例（本机可跑）
+./tools/check-env.sh  # 看看本机 / 远端能拿到什么工具链
+make ptx            # .cu -> build/*.ptx（需要 brew llvm）
+```
+
+## 目录
+
+```
+docs/       三章讲义：ISA 基础 / SIMT 模型 / 内存空间
+examples/   手写 PTX 与对应 CUDA C 的对照示例
+tools/      环境探测、PTX 生成脚本
+tests/      PTX 静态校验器（unittest）
+build/      生成物（已 gitignore）
+```
+
+## 学习路线
+
+1. [docs/01-isa-basics.md](docs/01-isa-basics.md) — PTX 是什么、指令长什么样、寄存器类
+2. [docs/02-simt-model.md](docs/02-simt-model.md) — warp / CTA / grid，`%tid` `%ctaid` 从哪来
+3. [docs/03-memory-spaces.md](docs/03-memory-spaces.md) — `.global` `.shared` `.local` `.const` 的差别
+4. 对照阅读 `examples/01-add.ptx`（手写）与 `examples/02-vector-add.cu`（编译器视角）
+5. 每章末尾的「练习」都写进 `examples/`，用 `make check` 兜底
+
+## 练习约定
+
+- 新示例命名 `examples/NN-<topic>.ptx`，编号递增
+- 手写 PTX 必须能在 `ptxas` 下组装通过，提交前在 GPU 机器上验证一次
+- 每加一个示例，`make check` 必须仍然通过

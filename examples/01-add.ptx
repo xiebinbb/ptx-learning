@@ -1,0 +1,44 @@
+//
+// 01-add.ptx — 手写的 PTX：c[i] = a[i] + b[i]
+//
+// 这是本工程最小的完整 kernel，用来对照 02-vector-add.cu。
+// 读法：先看每个 .reg 声明，再看参数加载，最后看索引计算与访存。
+//
+.version 7.0
+.target sm_70
+.address_size 64
+
+.visible .entry add(
+    .param .u64 p_a,        // host 传入的三个指针
+    .param .u64 p_b,
+    .param .u64 p_c
+)
+{
+    .reg .b32 %r<6>;        // %r0..%r5
+    .reg .b64 %rd<8>;       // %rd0..%rd7
+
+    // ---- 全局线程号 = blockIdx.x * blockDim.x + threadIdx.x ----
+    mov.u32     %r1, %tid.x;
+    mov.u32     %r2, %ctaid.x;
+    mov.u32     %r3, %ntid.x;
+    mad.lo.u32  %r4, %r2, %r3, %r1;
+
+    // ---- 取出三个指针 ----
+    ld.param.u64 %rd1, [p_a];
+    ld.param.u64 %rd2, [p_b];
+    ld.param.u64 %rd3, [p_c];
+
+    // ---- 字节偏移 = 线程号 * sizeof(int) ----
+    mul.wide.u32 %rd4, %r4, 4;
+    add.s64      %rd5, %rd1, %rd4;   // &a[i]
+    add.s64      %rd6, %rd2, %rd4;   // &b[i]
+    add.s64      %rd7, %rd3, %rd4;   // &c[i]
+
+    // ---- 读两个、加、写回 ----
+    ld.global.u32 %r0, [%rd5];
+    ld.global.u32 %r5, [%rd6];
+    add.u32       %r0, %r0, %r5;
+    st.global.u32 [%rd7], %r0;
+
+    ret;
+}
