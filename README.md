@@ -47,7 +47,7 @@ make ptx            # .cu -> build/*.ptx（需要 brew llvm）
 ## 目录
 
 ```
-docs/       讲义：00 版本契约 / 01 ISA 基础 / 02 SIMT 模型 / 03 内存空间
+docs/       讲义：00 版本契约 / 01 ISA 基础 / 02 SIMT 模型 / 03 内存空间 / 04 练习计划
 examples/   手写 PTX 与对应 CUDA C 的对照示例
 tools/      环境探测、PTX 生成脚本
 tests/      PTX 静态校验器（unittest）
@@ -61,7 +61,8 @@ build/      生成物（已 gitignore）
 2. [docs/02-simt-model.md](docs/02-simt-model.md) — warp / CTA / grid，`%tid` `%ctaid` 从哪来
 3. [docs/03-memory-spaces.md](docs/03-memory-spaces.md) — `.global` `.shared` `.local` `.const` 的差别
 4. 对照阅读 `examples/01-add.ptx`（手写）与 `examples/02-vector-add.cu`（编译器视角）
-5. 每章末尾的「练习」都写进 `examples/`，用 `make check` 兜底
+5. [docs/04-practice-plan.md](docs/04-practice-plan.md) — 可交付练习：写 `examples/04-grid-stride.ptx`，以 `make check` 验收
+6. 每章末尾的「练习」都写进 `examples/`，用 `make check` 兜底
 
 ## 练习约定
 
